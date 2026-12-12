@@ -15,6 +15,10 @@ Education
 * M.S. in Computer Science, Technical University of Munich, 2024
 * B.S. in Computer Science, Ludwig Maximilian University of Munich, 2021
 
+Research Visits
+======
+* **December 2026**: Department of Finance, Rotterdam School of Management, Erasmus University Rotterdam, hosted by [Thomas Lambert](https://www.eur.nl/en/people/thomas-lambert).
+
 Work experience
 ======
 * Ongoing: Data Engineer at B.i.Team
