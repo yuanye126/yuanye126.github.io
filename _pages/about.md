@@ -17,13 +17,23 @@ In addition to that, I am an advisor at <a href="https://www.cnoteslab.com" targ
 
 <section class="news" aria-labelledby="news">
   <h2 id="news">News</h2>
-  {% assign months = site.data.news | sort: "month" | reverse %}
-  {% for group in months %}
+  {% assign groups = site.data.news %}
+  {% if site.data.github_news %}
+    {% assign groups = site.data.github_news | concat: groups %}
+  {% endif %}
+  {% assign months = groups | group_by: "month" | sort: "name" | reverse %}
+  {% for group in months limit: 8 %}
     <div class="news__month">
-      <time datetime="{{ group.month }}">{{ group.month | append: "-01" | date: "%b %Y" }}</time>
+      <time datetime="{{ group.name }}">{{ group.name | append: "-01" | date: "%b %Y" }}</time>
       <ul>
-        {% for item in group.items %}
-          <li>{{ item | markdownify }}</li>
+        {% for batch in group.items %}
+          {% for item in batch.items %}
+            {% if item.url %}
+              <li>{{ item.before | escape }} <a href="{{ item.url | escape }}">{{ item.title | escape }}</a>{{ item.after | escape }}</li>
+            {% else %}
+              <li>{{ item | markdownify }}</li>
+            {% endif %}
+          {% endfor %}
         {% endfor %}
       </ul>
     </div>

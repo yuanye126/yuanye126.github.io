@@ -1,0 +1,53 @@
+name: Refresh homepage news
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "27 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: homepage-news
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'yuanye126/yuanye126.github.io' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Check news rules
+        run: |
+          python3 -m pip install --quiet 'PyYAML==6.0.3'
+          python3 .github/news/test_news.py
+
+      - name: Collect public milestones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/news/news.py
+
+      - name: Publish only when the news changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- _data/github_news.json
+          if git diff --cached --quiet; then
+            echo "No new milestones."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh public milestones on the homepage"
+          git push origin HEAD:master
+          # Pushes with GITHUB_TOKEN don't trigger branch-based Pages builds.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
