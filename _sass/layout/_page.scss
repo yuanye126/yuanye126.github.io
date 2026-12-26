@@ -107,6 +107,48 @@
   }
 }
 
+.news h2 {
+  scroll-margin-top: $masthead-height;
+}
+
+.news__month {
+  padding: 0.75em 0;
+
+  @include breakpoint($small) {
+    display: grid;
+    grid-template-columns: 5.5em 1fr;
+    align-items: baseline;
+  }
+
+  & + & {
+    border-top: 1px solid var(--global-border-color);
+  }
+
+  time {
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.15em;
+    text-wrap: pretty;
+  }
+
+  li::marker {
+    color: var(--global-link-color);
+  }
+
+  li:last-child, p {
+    margin: 0;
+  }
+
+  a {
+    color: color-mix(in srgb, var(--global-link-color) 45%, var(--global-text-color));
+    text-underline-offset: 0.15em;
+  }
+}
+
 .page__hero {
   position: relative;
   margin-bottom: 2em;
